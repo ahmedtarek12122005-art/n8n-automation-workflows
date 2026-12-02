@@ -1,0 +1,125 @@
+{
+  "id": "V6If0Me0ZGdJ3p7M",
+  "name": "إيميل تأكيد من Airtable (Airtable + Gemini + Gmail)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "authentication": "airtableTokenApi",
+        "baseId": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_BASE_URL",
+          "mode": "url"
+        },
+        "tableId": {
+          "__rl": true,
+          "value": "YOUR_AIRTABLE_BASE_URL",
+          "mode": "url"
+        },
+        "triggerField": "Created on",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtableTrigger",
+      "typeVersion": 1,
+      "position": [
+        -288,
+        0
+      ],
+      "id": "03172a93-e1ed-4543-adf4-20719ed59841",
+      "name": "Airtable Trigger",
+      "credentials": {
+        "airtableTokenApi": {
+          "id": "H6NduZwvQYq1Gw5a",
+          "name": "Unnamed credential"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "=You are an expert HTML email designer.\n\nTask: Generate a complete, professional HTML email confirming that a customer has been successfully added to a waiting list.\n\nCustomer Data (use these exact placeholders/values):\n- Name: {{ $json.fields.Name }}\n- Age: {{ $json.fields.Age }}\n- Phone: {{ $json.fields.Phone }}\n- Email: {{ $json.fields.email }}\n\nDesign Requirements:\n1. Overall email language: English only.\n2. Main heading text: \"You Have Been Successfully Added to the Waiting List\" — styled in bold GREEN color, large font size, centered at the top.\n3. Below the heading, design a clean, modern invoice-style card that displays the customer data (Name, Age, Phone, Email):\n   - Light background (white or very light gray, like #f9f9f9), NOT black or dark.\n   - RED accent color used only for borders, labels, or small highlights — kept minimal and elegant, not heavy.\n   - Use a clean, modern sans-serif font.\n   - Rounded corners and a soft, subtle shadow around the card for a light, modern look (no glow/neon effects).\n   - Display each field (Name, Age, Phone, Email) as a clearly labeled row inside the card, easy to read, with good spacing.\n4. Add a short friendly message below the card confirming the customer will be contacted soon once a slot becomes available.\n5. Add a simple, minimal footer with placeholder contact info.\n6. Use INLINE CSS only (no external stylesheets) for maximum email client compatibility.\n7. Layout should be centered, mobile-responsive, clean, and simple — bright and airy overall, combining the green success heading with a light card design accented in red.\n8. Text direction: left-to-right (LTR), English only.\n\nOutput ONLY the full HTML code (starting with <html> and ending with </html>), with no explanation or extra text outside the code."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        -16,
+        0
+      ],
+      "id": "59cd3303-e9a8-4d7b-bb37-35c56c812cc9",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mYwJdP0oeen0d8U5",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Airtable Trigger').item.json.fields.email }}",
+        "subject": "=تم اشتراك العميل : {{ $('Airtable Trigger').item.json.fields.Name }}",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        352,
+        0
+      ],
+      "id": "6623fb0b-d6cd-49ca-b6a0-354f60a01fe5",
+      "name": "Send a message",
+      "webhookId": "4b72a100-0bde-49ce-a938-fc7c50804790",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "XNg9RLimlKWDnVgN",
+          "name": "Gmail account 4"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Airtable Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
