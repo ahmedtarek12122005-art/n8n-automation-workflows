@@ -1,0 +1,109 @@
+{
+  "id": "N2EVyqcuIK2bWIru",
+  "name": "تذكير صباحي ومسائي بالإيميل (Schedule + Gemini + Gmail)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "تذكير الصباح والمساء "
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        176,
+        0
+      ],
+      "id": "be427317-631a-42ab-9432-d5f1b9c42956",
+      "name": "Message a model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mYwJdP0oeen0d8U5",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "YOUR_EMAIL",
+        "subject": "تذكير الصباح والمساء",
+        "emailType": "text",
+        "message": "={{ $json.content.parts[0].text }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        544,
+        0
+      ],
+      "id": "cd93ec20-0bd8-4841-b02a-622be93e3f2b",
+      "name": "Send a message",
+      "webhookId": "6950f37b-0b7d-49f1-8067-fc2554a8184b",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "sRMj4s02hj5t33pA",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "seconds"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -128,
+        0
+      ],
+      "id": "1775deff-4d27-43ce-b7dc-1a2df098ed18",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "connections": {
+    "Message a model": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Message a model",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
