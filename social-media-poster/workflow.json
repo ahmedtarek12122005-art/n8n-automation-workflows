@@ -1,0 +1,259 @@
+{
+  "id": "PASpkdnOxTc4EzTK",
+  "name": "ناشر تلقائي على السوشيال ميديا (Google Drive ← Facebook / LinkedIn / X / YouTube / TikTok / Instagram)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_DRIVE_FOLDER_ID",
+          "mode": "list",
+          "cachedResultName": "Project Test",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_GOOGLE_DRIVE_FOLDER_ID"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "name": "Google Drive Trigger",
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        -640,
+        0
+      ],
+      "id": "8207525e-1d06-40ad-a688-1f96469c790e",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CCX98Y2FPu4F54J8",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": "={{$json.id}}",
+        "options": {}
+      },
+      "name": "Google Drive Download",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 2,
+      "position": [
+        -448,
+        0
+      ],
+      "id": "22aedba5-e175-406e-b472-267fec982d19",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CCX98Y2FPu4F54J8",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{$json.mimeType}}",
+              "operation": "contains",
+              "value2": "video"
+            }
+          ]
+        }
+      },
+      "name": "Is Video?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -256,
+        0
+      ],
+      "id": "12638c74-db9c-48f0-abf3-112c0ce5812c"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "name": "Facebook",
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -384
+      ],
+      "id": "c92d9a63-bfba-48be-8213-6145c333d3af"
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "name": "LinkedIn",
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        512,
+        48
+      ],
+      "id": "73b700e2-84cd-4a1d-961d-158b721b0724"
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "name": "X (Twitter)",
+      "type": "n8n-nodes-base.twitter",
+      "typeVersion": 2,
+      "position": [
+        384,
+        208
+      ],
+      "id": "0337c600-5cbc-42fa-bde1-3a6bc5819fec"
+    },
+    {
+      "parameters": {
+        "filters": {},
+        "options": {}
+      },
+      "name": "YouTube",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        512,
+        368
+      ],
+      "id": "9121a1ce-afe7-4416-a1c8-dfb466ae98b1"
+    },
+    {
+      "parameters": {
+        "url": "https://open-api.tiktok.com/share/video/upload/",
+        "options": {}
+      },
+      "name": "TikTok (HTTP)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 1,
+      "position": [
+        400,
+        528
+      ],
+      "id": "0c6fba78-d59c-4407-9cf1-504ff0810552"
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "type": "@mookielianhd/n8n-nodes-instagram.instagram",
+      "typeVersion": 1,
+      "position": [
+        384,
+        -112
+      ],
+      "id": "a4db51e4-1342-452f-a34b-5ea631232259",
+      "name": "image action"
+    },
+    {
+      "parameters": {
+        "additionalFields": {}
+      },
+      "type": "@mookielianhd/n8n-nodes-instagram.instagram",
+      "typeVersion": 1,
+      "position": [
+        512,
+        -256
+      ],
+      "id": "be030ffd-a0f8-4c6f-becb-5e6783e6c2e7",
+      "name": "Reel Action"
+    }
+  ],
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Google Drive Download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive Download": {
+      "main": [
+        [
+          {
+            "node": "Is Video?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Video?": {
+      "main": [
+        [
+          {
+            "node": "Facebook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "LinkedIn",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "X (Twitter)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "YouTube",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "TikTok (HTTP)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Facebook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "LinkedIn",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "X (Twitter)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "image action",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Reel Action",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
