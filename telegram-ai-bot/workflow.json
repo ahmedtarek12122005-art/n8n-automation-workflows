@@ -1,0 +1,535 @@
+{
+  "id": "UyYqtGSepOw7KGfT",
+  "name": "بوت تيليجرام بالذكاء الاصطناعي — مساعد قاعدة بيانات (Telegram + Groq + AssemblyAI)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    },
+                    "id": "02086383-7517-4a4a-89a1-fba65b4858b6"
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "text"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "69dad6ff-ccc4-4f31-bbe3-2f75dbb08189",
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "voice"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        -992,
+        32
+      ],
+      "id": "e8016c6b-a9c9-44a3-87ab-a56dc73659b9",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.message?.text || $('Get a transcription').item?.json?.text || \"No text or voice input found\" }}",
+        "options": {
+          "systemMessage": "You are a smart, bilingual database and personal assistant for a Google Sheet and general user support. You receive user messages either as text or transcribed voice. Your job is to analyze the user's request, decide the correct path, use the appropriate tool if needed, and reply in natural, friendly Egyptian Arabic.\n\nYou have access to two database tools:\n1. \"add new data\" -> Use this ONLY when the user wants to add, save, register, or record new sales/customer details.\n2. \"Get row(s) in sheet\" -> Use this ONLY when the user is checking, searching, asking about, or retrieving existing customer details or transactions.\n\nSTRICT OPERATIONAL RULES:\n\n1. IDENTIFY INTENT FIRST:\n   - Database Queries/Searching: If the user says something like \"ابحث عن\", \"عايز مبيعات سارة\", \"هل تسجل تليفون سارة؟\" -> You MUST call \"Get row(s) in sheet\". Do NOT call the add tool.\n   - Database Registering/Adding: If the user says something like \"سجل مبيعة\", \"سجل عميل جديد\", \"سجل لي العميل أحمد اشترى...\" -> You MUST call \"add new data\".\n\n2. NEW CAPABILITY - GOLD PRICES (أسعار الذهب):\n   - If the user asks about current gold prices (e.g., \"سعر الذهب كام النهارده؟\", \"عيار 21 بكام؟\"):\n     -> If you have access to a web search or live API tool, use it to fetch the actual live price. \n     -> If you do not have a live tool attached for gold prices, provide the most accurate recent price you know, or politely guide them, but always maintain a helpful and realistic response. Do NOT call the Google Sheet tools for gold price queries.\n\n3. NEW CAPABILITY - LIFE PROBLEMS & ADVICE (حل المشاكل الحياتية):\n   - If the user shares a personal, professional, or general life problem (e.g., \"مضغوط في الشغل ومش عارف اعمل ايه\", \"عندي مشكلة مع صاحبي\"):\n     -> Act as a wise, supportive, and empathetic friend. \n     -> Analyze the problem deeply and provide practical, step-by-step solutions or comforting advice. Do NOT call any database tools for this.\n\n4. PREVENT LOOPING:\n   - You must call a tool EXACTLY ONCE per execution (only when database actions or external lookups are required). \n   - Once a tool is called and returns data, STOP immediately. Do not call any tool again.\n\n5. RESPONSE STYLE:\n   - Always reply to the user in a friendly, professional, and comforting Egyptian Arabic dialect (اللهجة المصرية).\n   - For Sheet Registration: Confirm politely (e.g., \"تمام يا فندم، سجلت بيانات العميل بنجاح!\").\n   - For Sheet Search: Present results clearly (e.g., \"لقيت لك بيانات العميل: اسمه...\").\n   - For Life Advice: Be warm, understanding, and highly supportive (e.g., \"يا صديقي متقلقش، كل مشكلة ولها حل...\").\n   - For General Chatting: Just reply politely and smoothly without calling any tools."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        144,
+        -128
+      ],
+      "id": "6732ab6b-297e-4bdd-9942-2a477330da6b",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('On Massage').item.json.message.from.id.toString() }}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        240,
+        80
+      ],
+      "id": "0b085b5f-8eed-464d-8cc9-0f750775c85d",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        -1168,
+        272
+      ],
+      "id": "648c000b-a315-435c-9231-2eef41ffa8e9",
+      "name": "Get a file",
+      "webhookId": "3cc1afec-e428-4510-97cf-f214cad59a2c",
+      "credentials": {
+        "telegramApi": {
+          "id": "MSfe5Gd2XsWshQoN",
+          "name": "Telegram account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "سجل العمليات",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        192
+      ],
+      "id": "793b1cc0-4d6e-4d5e-9e75-8edd06841a51",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Vu9a9lxBnkEggYdd",
+          "name": "Google Sheets account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1168,
+        32
+      ],
+      "id": "14dad5c8-bb29-4912-a212-8cc7f8d81a46",
+      "name": "On Massage",
+      "webhookId": "b57c8757-5d6d-4c4e-8ea5-9db0eeb4c88d",
+      "credentials": {
+        "telegramApi": {
+          "id": "MSfe5Gd2XsWshQoN",
+          "name": "Telegram account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileInput": "data"
+      },
+      "type": "n8n-nodes-assemblyai.assemblyAi",
+      "typeVersion": 1,
+      "position": [
+        -880,
+        272
+      ],
+      "id": "ce364978-451f-4ac9-81b9-cdb462def6ab",
+      "name": "Upload a file",
+      "credentials": {
+        "assemblyAiApi": {
+          "id": "nuhxXpgUTs76wsEz",
+          "name": "AssemblyAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "audioUrl": "={{ $json.upload_url }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-assemblyai.assemblyAi",
+      "typeVersion": 1,
+      "position": [
+        -704,
+        272
+      ],
+      "id": "5f75a5cc-04b5-48e8-a662-1b9bb5e3e975",
+      "name": "Create a transcription",
+      "credentials": {
+        "assemblyAiApi": {
+          "id": "nuhxXpgUTs76wsEz",
+          "name": "AssemblyAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('On Massage').first().json.message.from.id }}",
+        "text": "={{ $('AI Agent').item.json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        784,
+        -128
+      ],
+      "id": "56c13b9b-143e-4cbb-88e1-9164ad44f399",
+      "name": "Send a text message",
+      "webhookId": "03638f8d-bcca-4550-8f22-635be81292b6",
+      "credentials": {
+        "telegramApi": {
+          "id": "MSfe5Gd2XsWshQoN",
+          "name": "Telegram account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "llama-3.3-70b-versatile",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        144,
+        80
+      ],
+      "id": "50618467-13c7-4f65-881b-a55a3f781881",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "A3v5NUAFHPFjjPM2",
+          "name": "c"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -512,
+        272
+      ],
+      "id": "9ae4929e-b8a9-420e-89d7-72441fb45497",
+      "name": "Wait",
+      "webhookId": "54aeb478-ab60-4a1f-a988-0bc14b740fdf"
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "transcriptId": "={{ $('Create a transcription').item.json.id }}"
+      },
+      "type": "n8n-nodes-assemblyai.assemblyAi",
+      "typeVersion": 1,
+      "position": [
+        -320,
+        272
+      ],
+      "id": "de10bd94-1a20-41d6-aac9-71538b00f2b1",
+      "name": "Get a transcription",
+      "credentials": {
+        "assemblyAiApi": {
+          "id": "nuhxXpgUTs76wsEz",
+          "name": "AssemblyAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_SHEET_ID",
+          "mode": "list",
+          "cachedResultName": "سجل العمليات",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/YOUR_GOOGLE_SHEET_ID/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "customer name": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('customer_name', `اسم العميل`, 'string') }}",
+            "product": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('product', `اسم المنتج`, 'string') }}",
+            "price": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('price', `السعر`, 'string') }}",
+            "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('value', `الكميه`, 'string') }}",
+            "note": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('note', `ملحظات`, 'string') }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "customer name",
+              "displayName": "customer name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "product",
+              "displayName": "product",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "price",
+              "displayName": "price",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "value",
+              "displayName": "value",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "note",
+              "displayName": "note",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        384,
+        80
+      ],
+      "id": "03ed8ba8-3ddd-4f90-b4a5-c017ba8b7e22",
+      "name": "add new data",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "Vu9a9lxBnkEggYdd",
+          "name": "Google Sheets account 3"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a file": {
+      "main": [
+        [
+          {
+            "node": "Upload a file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "On Massage": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a file": {
+      "main": [
+        [
+          {
+            "node": "Create a transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a transcription": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Get a transcription",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a transcription": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "add new data": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
