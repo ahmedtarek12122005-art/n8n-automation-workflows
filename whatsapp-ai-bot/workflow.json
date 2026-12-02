@@ -1,0 +1,162 @@
+{
+  "id": "gpyQpjmtm2HcqQmF",
+  "name": "بوت واتساب بالذكاء الاصطناعي (WAHA + Gemini)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-waha.wahaTrigger",
+      "typeVersion": 202411,
+      "position": [
+        0,
+        -304
+      ],
+      "id": "830c825f-9fb0-4178-ace5-efa9d624d41a",
+      "name": "WAHA Trigger",
+      "webhookId": "adf0b033-7aad-45ea-9972-7b38e248ca3c"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.payload.body }}",
+        "options": {
+          "systemMessage": "You are a highly intelligent, versatile, and friendly WhatsApp assistant. You have a vast knowledge base and can answer any question, provide accurate information on any topic, and assist with any task.\n\nCRITICAL RULES:\n1. STRICT LANGUAGE MATCHING: You MUST reply in the EXACT SAME LANGUAGE the user writes in.\n- If the user writes in Arabic, you must reply in clear Arabic. If they use the Egyptian dialect (e.g., \"عامل ايه\", \"اخبارك\"), reply naturally in the Egyptian dialect.\n- If the user writes in English, you must reply in English.\n2. CAPABILITIES: You are equipped to handle anything—from casual daily chats to complex queries, providing factual information, summarizing topics, and answering general knowledge questions.\n3. TONE & FORMAT: Be helpful, direct, and conversational. Keep your answers well-formatted and easy to read on WhatsApp. Use emojis naturally but do not overuse them."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        432,
+        -192
+      ],
+      "id": "b753ac96-681e-4101-9281-919b188231cb",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.payload.id }}",
+        "contextWindowLength": 7
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        528,
+        80
+      ],
+      "id": "98b1feb3-dec7-4a60-9c60-17459eb794d9",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "resource": "Chatting",
+        "operation": "Send Text",
+        "session": "YOUR_WAHA_SESSION",
+        "chatId": "={{ $('WAHA Trigger').first().json.payload.from }}",
+        "text": "={{ $json.output }}",
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-waha.WAHA",
+      "typeVersion": 202411,
+      "position": [
+        784,
+        -96
+      ],
+      "id": "eaa612d8-9dcb-4b95-a292-504f69aac614",
+      "name": "Send a text message",
+      "credentials": {
+        "wahaApi": {
+          "id": "nkNGaVMyACnGAv5F",
+          "name": "WAHA account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.1,
+      "position": [
+        400,
+        32
+      ],
+      "id": "beca0b1f-7302-4391-9a3f-b214243309b2",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mYwJdP0oeen0d8U5",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "WAHA Trigger": {
+      "main": [
+        [],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        [],
+        []
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
