@@ -1,0 +1,156 @@
+{
+  "id": "3u96TD1b70tmq4fS",
+  "name": "نشر صور على فيسبوك عبر Buffer (Google Drive + Gemini + Buffer)",
+  "active": false,
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "triggerOn": "specificFolder",
+        "folderToWatch": {
+          "__rl": true,
+          "value": "YOUR_GOOGLE_DRIVE_FOLDER_ID",
+          "mode": "list",
+          "cachedResultName": "n8n22",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/YOUR_GOOGLE_DRIVE_FOLDER_ID"
+        },
+        "event": "fileCreated",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDriveTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "9ac07581-cf45-46ca-be46-fe8bb176b033",
+      "name": "Google Drive Trigger",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CCX98Y2FPu4F54J8",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "5be5dbdd-0c5c-4665-b6a0-9f7b7751eb11",
+      "name": "Download file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "CCX98Y2FPu4F54J8",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "models/gemini-2.5-flash",
+          "mode": "list",
+          "cachedResultName": "models/gemini-2.5-flash"
+        },
+        "text": "أنت خبير تسويق إلكتروني (Digital Marketer) وكاتب محتوى إبداعي (Copywriter) محترف متفهم جداً للسوق المصري. \nمهمتك هي تحليل هذه الصورة بدقة شديدة للتعرف على المنتج الموجود بها، ثم كتابة \"كابشن\" (Caption) تسويقي جذاب ومقنع مخصص للنشر على منصات فيسبوك وإنستجرام.\n\nأرجوك الالتزام بالقواعد التالية في الكتابة:\n1. اللهجة: اكتب بلهجة مصرية عامية راقية وشيك (طبيعية جداً وقريبة لقلب وعقل العميل المصري).\n2. الهيكل (Structure):\n   - Hook (الجملة الافتتاحية): ابدأ بسؤال أو جملة تخطف الانتباه وتلمس مشكلة أو احتياج عند العميل.\n   - Body (التفاصيل والفوائد): اشرح مميزات المنتج اللي استنتجتها من الصورة، وركز على \"القيمة\" اللي العميل هيستفيدها مش مجرد رص مواصفات.\n   - CTA (دعوة لاتخاذ إجراء): انهي الكابشن بجملة قوية تحفز العميل على الشراء أو التفاعل (مثل: ابعتلنا رسالة دلوقتي، الكمية محدودة، اطلبها قبل النفاذ).\n3. التنسيق: استخدم الإيموجيز (Emojis) بشكل جمالي ومناسب يريح العين، ونسق الفقرات بشكل منظم.\n4. الهاشتاجات: أضف 5 هاشتاجات نشطة وذات صلة بالمنتج والسوق المصري في نهاية البوست.\n\nملاحظة هامة: أريد النص النهائي جاهزاً للنسخ والنشر مباشرة، لا تكتب أي مقدمات أو تشرح لي ماذا فعلت.",
+        "inputType": "binary",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.googleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        416,
+        0
+      ],
+      "id": "a4221103-8711-4735-86db-c6a6a0cc3b27",
+      "name": "Analyze an image",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "mYwJdP0oeen0d8U5",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "post",
+        "organizationId": "YOUR_BUFFER_ORGANIZATION_ID",
+        "channelId": "YOUR_BUFFER_CHANNEL_ID",
+        "postText": "={{ $json.content.parts[0].text }}",
+        "schedulingType": "notification",
+        "attachmentType": "image",
+        "imageUrl": "={{ $('Google Drive Trigger').item.json.webContentLink }}"
+      },
+      "type": "@bufferapp/n8n-nodes-buffer.buffer",
+      "typeVersion": 1,
+      "position": [
+        608,
+        0
+      ],
+      "id": "a4ceb04b-70ca-4274-832a-086a0fc41eed",
+      "name": "Create a post",
+      "credentials": {
+        "bufferApi": {
+          "id": "1yAbztCN2NFBmvt1",
+          "name": "Buffer account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Google Drive Trigger": {
+      "main": [
+        [
+          {
+            "node": "Download file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download file": {
+      "main": [
+        [
+          {
+            "node": "Analyze an image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze an image": {
+      "main": [
+        [
+          {
+            "node": "Create a post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
