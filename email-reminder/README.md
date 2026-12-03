@@ -1,35 +1,73 @@
-# تذكير صباحي ومسائي بالإيميل
+# تذكير صباحي ومسائي بالبريد الإلكتروني
 
-ورك فلو صغير في n8n بيبعت تذكير بالإيميل على مواعيد مجدولة: Gemini بيكتب نص التذكير، وGmail بيبعته.
+سير عمل صغير في n8n يرسل تذكيرًا بالبريد الإلكتروني في مواعيد مجدولة: يكتب Gemini نص التذكير، ويرسله Gmail.
 
-## مخطط الورك فلو
+## مخطط سير العمل
 
-![مخطط الورك فلو](diagram.png)
+![مخطط سير العمل](diagram.png)
 
-## الورك فلو ده بيعمل إيه
+## ماذا يقدّم سير العمل
 
-- على موعد مجدول، Gemini (gemini-2.5-flash) بيكتب نص تذكير الصباح والمساء.
-- Gmail بيبعت النص ده في إيميل بعنوان "تذكير الصباح والمساء".
+- في موعد مجدول، يكتب Gemini (gemini-2.5-flash) نص تذكير الصباح والمساء.
+- يرسل Gmail هذا النص في بريد بعنوان "تذكير الصباح والمساء".
 
-## بيشتغل إزاي
+## كيف يعمل
 
-1. **الموعد:** نود Schedule Trigger بيشغّل الورك فلو على الموعد المظبوط.
-2. **الكتابة:** نود Message a model (Gemini) بيكتب نص التذكير.
-3. **الإرسال:** نود Send a message (Gmail) بيبعت الإيميل.
+1. **الموعد:** عقدة Schedule Trigger تشغّل سير العمل في الموعد المحدد.
+2. **الكتابة:** عقدة Message a model (Gemini) تكتب نص التذكير.
+3. **الإرسال:** عقدة Send a message (Gmail) ترسل البريد.
 
-## اللي محتاجه عشان يشتغل
+## ما يحتاجه للتشغيل
 
-- **n8n** شغال على سيرفر.
-- **حساب Gmail:** اربط كريدنشال Gmail، وحط الإيميل اللي هيستقبل مكان `YOUR_EMAIL` في نود الإرسال.
-- **مفتاح Gemini API:** اربط كريدنشال Google (Gemini).
+- **n8n** يعمل على خادم.
+- **حساب Gmail:** اربط بيانات اعتماد Gmail، وضع البريد الذي سيستقبل مكان `YOUR_EMAIL` في عقدة الإرسال.
+- **مفتاح Gemini API:** اربط بيانات اعتماد Google (Gemini).
 
 ## ملاحظات
 
-- الإيميل المستقبل في الملف الأصلي هو إيميل طارق نفسه — الورك فلو معمول عشان يذكّر صاحبه، مش عشان يبعت لعملاء.
-- قاعدة الجدولة في الملف عبارة عن قيمة افتراضية (interval: seconds) — لازم تظبط المواعيد الحقيقية (صباحًا ومساءً) في نود Schedule Trigger قبل التفعيل.
-- الملف ده متصدّر من الورك فلو الشغال على السيرفر (المعرّف `N2EVyqcuIK2bWIru`)، نسخة 11 يوليو 2026، وكل الأسرار فيه متبدلة بأماكن مؤقتة — لازم تملاها قبل التشغيل.
-- الورك فلو متصدّر وهو متوقف (`active: false`) — بعد الاستيراد وملء البيانات، فعّله من محرر n8n.
+- البريد المستقبل في الملف الأصلي هو بريد طارق نفسه — سير العمل مصمم لتذكير صاحبه، لا لإرسال رسائل إلى عملاء.
+- قاعدة الجدولة في الملف عبارة عن قيمة افتراضية (interval: seconds) — يجب ضبط المواعيد الحقيقية (صباحًا ومساءً) في عقدة Schedule Trigger قبل التفعيل.
+- هذا الملف مصدَّر من سير العمل العامل على الخادم (المعرّف `N2EVyqcuIK2bWIru`)، نسخة 11 يوليو 2026، وجميع الأسرار فيه مستبدلة بأماكن مؤقتة — يجب تعبئتها قبل التشغيل.
+- سير العمل مصدَّر وهو متوقف (`active: false`) — بعد الاستيراد وتعبئة البيانات، فعّله من محرر n8n.
 
 ## الاستيراد
 
-من محرر n8n: Workflows ← Import from File ← اختار `workflow.json`، وبعدين بدّل كل القيم اللي بتبدأ بـ `YOUR_` بالقيم الحقيقية بتاعتك، وفعّل الورك فلو.
+من محرر n8n: Workflows ← Import from File ← اختر `workflow.json`، ثم استبدل كل قيمة تبدأ بـ `YOUR_` بالقيم الحقيقية الخاصة بك، وفعّل سير العمل.
+
+---
+
+# Morning and Evening Email Reminder
+
+A small n8n workflow that sends a reminder email on a schedule: Gemini writes the reminder text, and Gmail sends it.
+
+## Workflow Diagram
+
+![Workflow diagram](diagram.png)
+
+## What This Workflow Does
+
+- On a schedule, Gemini (gemini-2.5-flash) writes the morning and evening reminder text.
+- Gmail sends that text in an email titled "تذكير الصباح والمساء" (Morning and Evening Reminder).
+
+## How It Works
+
+1. **Schedule:** the Schedule Trigger node runs the workflow at the set time.
+2. **Writing:** the Message a model (Gemini) node writes the reminder text.
+3. **Sending:** the Send a message (Gmail) node sends the email.
+
+## Requirements
+
+- **n8n** running on a server.
+- **Gmail account:** connect Gmail credentials, and put the receiving email in place of `YOUR_EMAIL` in the send node.
+- **Gemini API key:** connect Google (Gemini) credentials.
+
+## Notes
+
+- The receiving email in the original file is Tarek's own email — the workflow is designed to remind its owner, not to send messages to customers.
+- The schedule rule in the file is a placeholder value (interval: seconds) — set the real times (morning and evening) in the Schedule Trigger node before activating.
+- This file is exported from the workflow running on the server (ID `N2EVyqcuIK2bWIru`), version of 11 July 2026, and all secrets in it are replaced with placeholders — fill them in before running.
+- The workflow is exported while inactive (`active: false`) — after importing and filling in the data, activate it from the n8n editor.
+
+## Import
+
+In the n8n editor: Workflows ← Import from File ← choose `workflow.json`, then replace every value starting with `YOUR_` with your real values, and activate the workflow.
